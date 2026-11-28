@@ -142,6 +142,28 @@ button.stat:hover{border-color:var(--b300)}
 details.how{margin-top:10px;font-size:13.5px;color:var(--mut)}
 details.how summary{cursor:pointer;font-weight:700;color:var(--b700);padding:6px 0}
 details.how ol{margin:6px 0 0;padding-left:20px}
+/* ===== Mulai Audit: fokus ke tujuan ===== */
+.dline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14.5px}
+.dline .linkbtn{padding:4px 0;min-height:0}
+.gt{font-size:18px;margin:14px 0 4px}
+.gs{font-size:14px;margin:16px 0 4px}
+.btn-lg{min-height:52px;font-size:16px;padding:12px 20px}
+.btn-block{width:100%}
+.goalcard{padding-top:18px}
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.goal .gk{font-size:12.5px;font-weight:700;color:var(--mut)}
+.goal .gbig{font-size:40px;font-weight:800;letter-spacing:-1.2px;line-height:1.1;margin:2px 0}
+.goal .gbig small{font-size:22px;font-weight:700;color:var(--mut);letter-spacing:-.4px}
+.goal .gpct{text-align:right}
+.goalcard .meter{height:12px;margin-bottom:2px}
+.goalcard .btn-block{margin-top:12px}
+.acc{padding:0}
+.acch{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;text-align:left;padding:14px 16px;min-height:52px}
+.acch b{flex:1;font-size:15.5px}
+.acch .chev{width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-3px 4px 0 2px;flex:none;transition:transform .15s}
+.acch.is-open .chev{transform:rotate(-135deg);margin:3px 4px 0 2px}
+.accb{padding:0 16px 16px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:380px){.goal .gbig{font-size:34px}}
 /* ===== form audit ===== */
 .fbar{position:sticky;top:54px;z-index:15;background:#F5F9FE;padding:8px 0 10px;margin:-4px 0 6px}
 @media(min-width:900px){.fbar{top:58px}}
@@ -704,29 +726,23 @@ function popFormHtml() {
   act.forEach(function (c, i) {
     h += '<div><label class="lbl" for="pop-per-' + i + '" style="margin-top:0">' + esc(c.cs) + '</label><input type="number" inputmode="numeric" min="0" step="1" id="pop-per-' + i + '" data-b="pop:per.' + i + '.v" value="' + esc(c.v) + '" placeholder="0"></div>';
   });
-  h += '</div><label class="lbl" for="pop-total">Total pelanggan unik <small>(harus sama dengan jumlah per CS)</small></label><input type="number" inputmode="numeric" min="0" step="1" id="pop-total" data-b="pop:total" value="' + esc(P.total) + '" placeholder="0" style="max-width:220px">';
-  h += '<div id="pop-info" class="note"></div>';
-  if (P.needAlasan || (P.edit && S.hari && S.hari.sampel.length)) h += '<label class="lbl" for="pop-alasan">Alasan koreksi <small>(nomor sampel lama akan dihapus dan dibuat ulang)</small></label><input type="text" id="pop-alasan" data-b="pop:alasan" value="' + esc(P.alasan) + '" placeholder="mis. salah hitung chat yang masuk malam">';
+  h += '</div><div id="pop-info" class="note"></div>';
+  if (P.needAlasan || (P.edit && S.hari && S.hari.sampel.length)) h += '<label class="lbl" for="pop-alasan">Alasan koreksi <small>(nomor sampel lama akan dihapus dan dibuat ulang)</small></label><input type="text" id="pop-alasan" data-b="pop:alasan" value="' + esc(P.alasan) + '">';
   h += '<div class="errline" id="pop-err">' + esc(P.err) + '</div>';
-  h += '<div class="btnrow">' + (P.edit ? '<button class="btn btn-ghost" data-act="popcancel">Batal</button>' : '') + '<button class="btn btn-pri" data-act="popsave" id="pop-save"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? 'Menyimpan...' : (P.edit ? 'Simpan koreksi' : 'Simpan dan hitung target')) + '</button></div>';
+  h += '<div class="btnrow">' + (P.edit ? '<button class="btn btn-ghost" data-act="popcancel">Batal</button>' : '') + '<button class="btn btn-pri btn-lg" data-act="popsave" id="pop-save"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? 'Menyimpan...' : (P.edit ? 'Simpan koreksi dan buat ulang nomor' : 'Hitung target dan buat nomor sampel')) + '</button></div>';
   return h;
 }
 function popPreview() {
   var P = S.pop, per = [], tot = 0, bad = false;
   P.per.forEach(function (c) { var n = c.v === '' ? 0 : Number(c.v); if (!/^\d*$/.test(String(c.v)) || !isFinite(n)) bad = true; per.push({ cs: c.cs, n: bad ? 0 : n }); tot += n; });
-  var persen = +S.cfg.config.persen, total = P.total === '' ? null : Number(P.total);
+  P.total = String(tot);
+  var persen = +S.cfg.config.persen;
   if (bad) return { txt: 'Isi bilangan bulat 0 atau lebih.', ok: false };
-  if (total === null) return { txt: 'Jumlah per CS: ' + tot + '. Isi total pelanggan unik.', ok: false };
-  if (total !== tot) return { txt: 'Jumlah per CS (' + tot + ') belum sama dengan total (' + total + ').', ok: false };
-  var tg = targetC(total, persen), al = alokasiC(per, tg);
-  return { txt: 'Target sampel ' + persen + '% = ' + tg + ' pelanggan' + (al.length > 1 ? ' (' + al.map(function (a) { return a.cs + ' ' + a.k; }).join(', ') + ')' : '') + '.', ok: true };
+  if (tot <= 0) return { txt: 'Isi jumlah pelanggan unik tanggal ini.', ok: false };
+  var tg = targetC(tot, persen), al = alokasiC(per, tg);
+  return { txt: 'Total ' + tot + ' pelanggan. Target sampel ' + persen + '% = ' + tg + ' audit' + (al.length > 1 ? ' (' + al.map(function (a) { return a.cs + ' ' + a.k; }).join(', ') + ')' : '') + '.', ok: true };
 }
-HOOKS.pop = function (path) {
-  var P = S.pop;
-  if (path === 'total') P.totalTouched = true;
-  else if (!P.totalTouched) { var s = 0; P.per.forEach(function (c) { s += Number(c.v) || 0; }); P.total = String(s); if ($('pop-total')) $('pop-total').value = P.total; }
-  updPopInfo();
-};
+HOOKS.pop = function () { updPopInfo(); };
 function updPopInfo() { var e = $('pop-info'); if (e) { var p = popPreview(); e.textContent = p.txt; e.style.color = p.ok ? '' : 'var(--warnt)'; } }
 ACT.popedit = function () { S.pop.edit = true; S.pop.err = ''; render(); updPopInfo(); };
 ACT.popcancel = function () { initPop(); render(); };
@@ -739,8 +755,11 @@ ACT.popsave = function () {
     P.busy = false;
     if (!j.ok) { P.err = j.error; if (j.butuhAlasan) P.needAlasan = true; render(); updPopInfo(); return; }
     S.dash.key = '';
-    toast(j.tanpaUbah ? 'Tidak ada perubahan' : 'Jumlah pelanggan tersimpan');
-    refreshHari();
+    call('sampel_buat', { tanggal: S.tanggal }).then(function (k) {
+      if (!k.ok) toast('Jumlah tersimpan, tetapi nomor belum dibuat: ' + k.error);
+      else toast(j.tanpaUbah ? 'Nomor sampel sudah ada' : 'Target dihitung dan nomor sampel dibuat');
+      refreshHari();
+    });
   });
 };
 ACT.sampelbuat = function (el) {
@@ -749,58 +768,71 @@ ACT.sampelbuat = function (el) {
 };
 
 /* ---- tampilan ---- */
+function nextNomor() {
+  var hr = S.hari, st = hariStat(), best = null;
+  if (!hr || !hr.populasi) return null;
+  hr.populasi.perCS.forEach(function (c, i) {
+    if (c.k <= 0) return;
+    var w = hr.sampel.filter(function (x) { return x.cs === c.cs && x.aktif && x.status === 'Menunggu'; });
+    if (!w.length) return;
+    var ratio = (st.perCS[c.cs] || 0) / c.k;
+    if (!best || ratio < best.ratio) best = { cs: c.cs, nomor: w[0].nomor, ratio: ratio };
+  });
+  return best;
+}
+function accHtml(k, title, count, body) {
+  var op = !!S.ui[k];
+  return '<div class="card acc"><button class="acch' + (op ? ' is-open' : '') + '" data-act="uitog" data-k="' + k + '" aria-expanded="' + op + '"><b>' + title + '</b>' + (count ? '<span class="mini">' + count + '</span>' : '') + '<span class="chev" aria-hidden="true"></span></button>' + (op ? '<div class="accb">' + body + '</div>' : '') + '</div>';
+}
+ACT.uitog = function (el) { var k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; render(); };
+ACT.lanjut = function () {
+  var n = nextNomor();
+  if (n) go('#/audit/baru?cs=' + encodeURIComponent(n.cs) + '&nomor=' + n.nomor); else go('#/audit/baru');
+};
 function viewMulai() {
+  S.ui = S.ui || {};
   var h = '', hr = S.hari, J = jadwal();
   var dowN = dowOf(S.tanggal) === 0 ? 7 : dowOf(S.tanggal), libur = !!J.libur[S.tanggal], nonKerja = J.hari.indexOf(dowN) < 0;
-  h += '<div class="card"><div class="hd"><div><h2>Tanggal percakapan yang diperiksa</h2><p class="hint" style="margin:2px 0 0">Rekap memakai tanggal percakapan, bukan tanggal pengisian audit.</p></div></div>';
-  h += '<div class="datebar"><div class="f"><label class="lbl" for="tgl-in" style="margin-top:0">Tanggal</label><input type="date" id="tgl-in" data-chg="tgl" value="' + esc(S.tanggal) + '" max="' + todayStr() + '"></div>' +
+  h += '<div class="card"><div class="dline"><span>Chat tanggal <b>' + fmtTglH(S.tanggal) + '</b>' + (libur ? ' · hari libur' : (nonKerja ? ' · bukan hari kerja' : '')) + '</span><button class="linkbtn" data-act="uitog" data-k="tgl" id="btn-ganti-tgl">' + (S.ui.tgl ? 'Tutup' : 'Ganti tanggal') + '</button></div>';
+  if (S.ui.tgl) h += '<div class="datebar" style="margin-top:8px"><div class="f"><label class="lbl" for="tgl-in" style="margin-top:0">Tanggal</label><input type="date" id="tgl-in" data-chg="tgl" value="' + esc(S.tanggal) + '" max="' + todayStr() + '"></div>' +
     '<button class="btn btn-ghost" data-act="tglprev">Hari kerja sebelumnya</button><button class="btn btn-ghost" data-act="tglhari">Hari ini</button></div>';
-  h += '<p class="note"><b>' + fmtTglH(S.tanggal) + '</b>' + (libur ? ' · tercatat hari libur' : (nonKerja ? ' · bukan hari kerja' : '')) + '. Chat lama yang dilanjutkan pada tanggal ini boleh masuk hitungan.</p></div>';
-  if (S.hariErr) return h + '<div class="card"><div class="banner banner-crit">' + esc(S.hariErr) + '</div><button class="btn btn-pri" data-act="hariretry">Coba lagi</button></div>';
-  if (!hr) return h + '<div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div>';
-  /* draft */
+  if (S.hariErr) return h + '<div class="banner banner-crit" style="margin-top:10px">' + esc(S.hariErr) + '</div><button class="btn btn-pri" data-act="hariretry">Coba lagi</button></div>';
+  if (!hr) return h + '<div class="skel" style="margin-top:12px"></div><div class="skel" style="width:60%"></div></div>';
+  var st = hariStat(), p = hr.populasi;
+  if (!p || S.pop.edit) {
+    h += '<h2 class="gt">Berapa pelanggan unik yang dilayani?</h2><p class="hint" style="margin:0 0 8px">Satu pelanggan dihitung sekali per tanggal, bukan per pesan. Pelanggan yang ditangani lebih dari satu CS: hitung ke CS yang membalas pertama.</p>' + popFormHtml() + '</div>';
+    return h;
+  }
+  /* tujuan: sampel sah dari target, lalu persentase */
+  var agg = aggregate(st.rutinSah), sk = skor(agg.tot), kat = kategori(sk.pct), done = p.target > 0 && st.sah >= p.target;
+  h += '</div><div class="card goalcard">';
+  if (p.target > 0) {
+    h += '<div class="goal"><div><div class="gk">Audit selesai</div><div class="gbig" id="goal-n">' + st.sah + ' <small>/ <span id="goal-target">' + p.target + '</span></small></div><div class="mini">target ' + p.persen + '% dari ' + num(p.total) + ' pelanggan</div></div>' +
+      '<div class="gpct"><div class="gk">Kepatuhan SOP</div><div class="gbig" id="rk-pct">' + (sk.pct === null ? '—' : fmtPct(sk.pct)) + '</div><div class="mini">' + (kat ? '<span class="tag ' + kat.cls + '">' + kat.ic + ' ' + kat.k + '</span>' : 'belum ada nilai') + '</div></div></div>';
+    h += '<div class="meter' + (done ? ' is-done' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + p.target + '" aria-valuenow="' + Math.min(st.sah, p.target) + '"><i style="width:' + Math.min(100, st.sah / p.target * 100) + '%"></i></div>';
+    h += '<p class="note" id="goal-note" style="margin-top:8px">' + (sk.pct === null ? 'Nilai muncul setelah audit pertama disahkan.' : sk.num + ' terpenuhi dari ' + sk.den + ' butir yang dinilai (' + (agg.tot.BW + agg.tot.TR + agg.tot.BD) + ' dikecualikan).' + (done ? '' : ' Nilai sementara, sampel belum capai target.') + (agg.sementara ? ' ' + agg.sementara + ' percakapan masih berjalan.' : '')) + '</p>';
+  } else h += '<p class="note">Tidak ada populasi, jadi tidak ada target sampel.</p>';
+  var nx = nextNomor();
+  h += '<button class="btn btn-pri btn-lg btn-block" data-act="lanjut" id="btn-lanjut">' + (done ? '✓ Target tercapai. ' : '') + (nx ? 'Audit berikutnya: nomor ' + nx.nomor + (p.perCS.length > 1 ? ' · ' + esc(nx.cs) : '') : 'Tambah audit') + '</button>';
+  h += '<button class="linkbtn" data-act="tambah" id="btn-tambah" style="margin-top:6px">Audit khusus atau pilih pelanggan manual</button>';
   if (hr.drafts.length) {
-    h += '<div class="card"><div class="hd"><h2>Lanjutkan draft</h2><span class="tag tag-warn">' + hr.drafts.length + ' draft</span></div><p class="hint">Draft tidak dihitung ke nilai maupun cakupan sampai disahkan.</p>';
+    h += '<h3 class="gs">Draft belum selesai (' + hr.drafts.length + ')</h3>';
     hr.drafts.forEach(function (a) {
       var n = 0; Object.keys(a.jawaban || {}).forEach(function (k) { if (a.jawaban[k]) n++; });
-      h += '<button class="arow" data-act="bukaaudit" data-id="' + esc(a.id) + '"><span class="t"><b>' + esc(a.pelanggan || a.kontak) + '</b><span>' + esc(a.cs) + ' · ' + fmtTglH(a.tanggal) + ' · ' + n + '/' + butirAll(a.vc).length + ' butir dinilai</span></span><span class="tag tag-warn">Draft</span></button>';
+      h += '<button class="arow" data-act="bukaaudit" data-id="' + esc(a.id) + '"><span class="t"><b>' + esc(a.pelanggan || a.kontak) + '</b><span>' + esc(a.cs) + ' · ' + fmtTglH(a.tanggal) + ' · ' + n + '/' + butirAll(a.vc).length + ' butir</span></span><span class="tag tag-warn">Lanjutkan</span></button>';
     });
-    h += '</div>';
-  }
-  /* populasi */
-  h += '<div class="card"><div class="hd"><div><h2>Jumlah pelanggan unik dilayani</h2><p class="hint" style="margin:2px 0 0">Satu pelanggan dihitung sekali per tanggal, bukan berdasarkan jumlah pesan.</p></div>' +
-    (hr.populasi && !S.pop.edit ? '<button class="btn btn-ghost btn-sm" data-act="popedit">Koreksi jumlah</button>' : '') + '</div>';
-  if (!hr.populasi || S.pop.edit) {
-    h += popFormHtml() + '<p class="note">Pelanggan yang ditangani lebih dari satu CS: hitung ke CS yang membalas pertama, lalu catat bagian yang dinilai di form audit.</p>';
-  } else {
-    var p = hr.populasi, st = hariStat();
-    h += '<div class="sumrow"><div class="stat"><div class="k">Pelanggan unik</div><div class="n">' + num(p.total) + '</div><div class="s">tanggal ini</div></div>' +
-      '<div class="stat"><div class="k">Target sampel ' + p.persen + '%</div><div class="n">' + num(p.target) + '</div><div class="s">dibulatkan ke atas</div></div>' +
-      '<div class="stat"><div class="k">Audit sah (rutin)</div><div class="n">' + st.sah + '</div><div class="s">' + (p.total > 0 ? 'cakupan ' + pctTxt(Math.floor(st.sah / p.total * 1000) / 10) + '%' : 'Tidak ada populasi') + '</div></div>' +
-      '<div class="stat"><div class="k">Draft / khusus</div><div class="n">' + st.draft + ' / ' + st.khusus + '</div><div class="s">tidak menambah cakupan</div></div></div>';
-    if (p.target > 0) {
-      var done = st.sah >= p.target;
-      h += '<div class="meter' + (done ? ' is-done' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + p.target + '" aria-valuenow="' + Math.min(st.sah, p.target) + '"><i style="width:' + Math.min(100, st.sah / p.target * 100) + '%"></i></div>' +
-        '<p class="note" style="margin-top:6px">' + (done ? '<span class="tag tag-ok">✓ Target tercapai</span> ' : '') + 'Sah ' + st.sah + ' dari target ' + p.target + '. ' + (st.manual ? st.acak + ' acak, ' + st.manual + ' pilihan manual (bukan sampel acak murni). ' : '') + '</p>';
-    } else h += '<p class="note">Tidak ada populasi, jadi tidak ada target sampel.</p>';
-    if (p.perCS.length > 1) {
-      h += '<div class="tblwrap"><table class="tbl"><thead><tr><th>CS</th><th>Pelanggan</th><th>Target</th><th>Sah</th></tr></thead><tbody>';
-      p.perCS.forEach(function (c) { h += '<tr><td>' + esc(c.cs) + '</td><td>' + c.n + '</td><td>' + c.k + '</td><td>' + (st.perCS[c.cs] || 0) + '</td></tr>'; });
-      h += '</tbody></table></div>';
-    }
   }
   h += '</div>';
-  if (hr.populasi && !S.pop.edit) h += sampelCardHtml();
-  /* daftar audit */
-  var list = hr.audits.slice().sort(function (a, b) { return a.diubah < b.diubah ? 1 : -1; });
-  h += '<div class="card"><div class="hd"><h2>Audit tanggal ini</h2><button class="btn btn-pri btn-sm" data-act="tambah" id="btn-tambah-2">+ Tambah audit</button></div>';
-  if (!list.length) h += '<p class="empty">Belum ada audit untuk tanggal ini.</p>';
+  /* detail: tertutup sampai dibuka */
+  h += accHtml('nomor', 'Nomor sampel', hr.sampel.length ? hr.sampel.filter(function (x) { return x.peran === 'Utama'; }).length + ' nomor' : '', sampelCardHtml());
+  var list = hr.audits.slice().sort(function (a, b) { return a.diubah < b.diubah ? 1 : -1; }), lh = '';
+  if (!list.length) lh = '<p class="empty">Belum ada audit untuk tanggal ini.</p>';
   list.forEach(function (a) {
-    h += '<button class="arow" data-act="bukaaudit" data-id="' + esc(a.id) + '"><span class="t"><b>' + esc(a.pelanggan || a.kontak) + '</b><span>' + esc(a.cs) + ' · ' + esc(a.jenis) + (a.metode ? ' · ' + esc(a.metode) + (a.nomor ? ' #' + a.nomor : '') : '') + '</span></span><span class="tagrow">' +
+    lh += '<button class="arow" data-act="bukaaudit" data-id="' + esc(a.id) + '"><span class="t"><b>' + esc(a.pelanggan || a.kontak) + '</b><span>' + esc(a.cs) + ' · ' + esc(a.jenis) + (a.metode ? ' · ' + esc(a.metode) + (a.nomor ? ' #' + a.nomor : '') : '') + '</span></span><span class="tagrow">' +
       '<span class="tag ' + (a.status === 'Sah' ? 'tag-ok' : 'tag-warn') + '">' + (a.status === 'Sah' ? '✓ Sah' : 'Draft') + '</span></span></button>';
   });
-  h += '</div>';
-  h += rekapHtml();
+  h += accHtml('audits', 'Audit tanggal ini', String(list.length), lh);
+  h += accHtml('rekap', 'Kekurangan utama dan perbaikan', '', rekapHtml());
   return h;
 }
 ACT.hariretry = function () { loadHari(); };
@@ -809,9 +841,8 @@ ACT.bukaaudit = function (el) { go('#/audit/' + el.getAttribute('data-id')); };
 
 function sampelCardHtml() {
   var hr = S.hari, p = hr.populasi, h = '';
-  h += '<div class="card"><div class="hd"><div><h2>Nomor sampel</h2><p class="hint" style="margin:2px 0 0">Dipilih acak tanpa melihat pelanggan beli atau tidak. Nomor tersimpan, tidak berubah saat app dibuka ulang.</p></div>' +
-    '<button class="btn btn-pri" data-act="tambah" id="btn-tambah">+ Tambah audit</button></div>';
-  if (p.target === 0) return h + '<p class="empty">Tidak ada populasi, tidak ada nomor sampel.</p></div>';
+  h += '<p class="hint" style="margin:0 0 6px">Dipilih acak tanpa melihat pelanggan beli atau tidak. Nomor tersimpan, tidak berubah saat app dibuka ulang. <button class="linkbtn" data-act="popedit" id="btn-koreksi-pop" style="padding:0;min-height:0">Koreksi jumlah pelanggan</button></p>';
+  if (p.target === 0) return h + '<p class="empty">Tidak ada populasi, tidak ada nomor sampel.</p>';
   if (!hr.sampel.length) {
     h += '<div class="banner banner-info">Nomor belum dibuat. Sebelum membuat nomor, siapkan urutan tetap pelanggan tanggal ini di WA (mis. diurutkan dari chat pertama masuk) lalu jangan diubah.</div>' +
       '<button class="btn btn-pri" data-act="sampelbuat" id="btn-sampel">Buat nomor sampel acak</button>';
@@ -829,7 +860,7 @@ function sampelCardHtml() {
     });
     h += '<details class="how"><summary>Cara mencari pelanggan dari nomor</summary><ol><li>Di WA, buat urutan tetap pelanggan tanggal ini (mis. berdasarkan chat pertama masuk) dan jangan diubah.</li><li>Cari pelanggan di urutan ke-N sesuai nomor di atas.</li><li>Tekan nomor, lalu Mulai audit. Bila urutan tidak lengkap atau berubah, pakai metode Pilihan manual (bukan sampel acak).</li></ol></details>';
   }
-  return h + '</div>';
+  return h;
 }
 function numChip(s) {
   var cls = 'num', lab = '';
@@ -879,20 +910,16 @@ function topKurang(agg, n) {
 }
 function rekapHtml() {
   var st = hariStat(), h = '';
-  if (!st.sah) return '<div class="card"><h2>Rekap hari ini</h2><p class="empty">Rekap muncul setelah ada audit rutin yang disahkan.</p></div>';
-  var agg = aggregate(st.rutinSah), sk = skor(agg.tot), kat = kategori(sk.pct), tg = S.hari.populasi ? S.hari.populasi.target : 0, top = topKurang(agg, 3);
-  h += '<div class="card"><div class="hd"><div><h2>Rekap ' + fmtTglH(S.tanggal) + '</h2><p class="hint" style="margin:2px 0 0">Hasil sampel dari ' + st.sah + ' audit rutin yang disahkan, bukan seluruh percakapan.</p></div></div>';
-  h += '<div class="hero"><div class="big" id="rk-pct">' + (sk.pct === null ? '—' : fmtPct(sk.pct)) + '</div><div class="meta">' + (kat ? '<span class="tag ' + kat.cls + '">' + kat.ic + ' ' + kat.k + '</span>' : '<span class="tag tag-gray">Belum ada nilai</span>') +
-    '<span class="mini">' + sk.num + ' terpenuhi dari ' + sk.den + ' butir dinilai · ' + (agg.tot.BW + agg.tot.TR + agg.tot.BD) + ' dikecualikan</span><span class="tagrow">' +
-    (tg && st.sah < tg ? '<span class="tag tag-warn">Nilai sementara: sampel belum capai target</span>' : '') + (agg.sementara ? '<span class="tag tag-warn">Nilai sementara: ' + agg.sementara + ' percakapan masih berjalan</span>' : '') + (agg.tot.BD ? '<span class="tag tag-warn">Bukti belum lengkap: ' + agg.tot.BD + ' butir belum bisa dinilai</span>' : '') + '</span></div></div>';
+  if (!st.sah) return '<p class="empty">Muncul setelah ada audit rutin yang disahkan.</p>';
+  var agg = aggregate(st.rutinSah), top = topKurang(agg, 3);
   if (top.length) {
-    h += '<h3 style="margin-top:16px">Paling sering terlewat</h3><p class="hint" style="margin-bottom:4px">Pilih satu kekurangan utama, lalu tetapkan perbaikannya.</p>';
+    h += '<p class="hint" style="margin-bottom:4px">Pilih satu kekurangan utama, lalu tetapkan perbaikannya.</p>';
     top.forEach(function (x, i) {
       h += '<label class="arow" style="cursor:pointer"><span style="display:flex;gap:10px;align-items:center"><input type="radio" name="kur" value="' + x.id + '" data-chg="kur"' + (S.kurPick === x.id ? ' checked' : '') + ' style="width:auto;min-height:0"><span class="t"><b>' + x.id + ' · ' + esc(judulPendek(x.meta.teks)) + '</b><span>terlewat ' + x.c.L + ' dari ' + x.den + ' kesempatan relevan</span></span></span></label>';
     });
     h += '<div class="btnrow"><button class="btn btn-pri" data-act="kurbuat" id="btn-kurbuat">Buat perbaikan untuk yang dipilih</button></div>';
   } else h += '<p class="note">Tidak ada butir Terlewat pada sampel yang sudah disahkan.</p>';
-  h += '<p class="note">Skor SOP tinggi tidak otomatis berarti pembelian tinggi. Satu hari belum cukup untuk menilai pengaruh SOP pada penjualan.</p></div>';
+  h += '<p class="note">Skor SOP tinggi tidak otomatis berarti pembelian tinggi. Satu hari belum cukup untuk menilai pengaruh SOP pada penjualan.</p>';
   return h;
 }
 CHG.kur = function (el) { S.kurPick = el.value; };
