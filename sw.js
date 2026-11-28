@@ -1,6 +1,6 @@
 // SW Audit SOP CS — stale-while-revalidate untuk HTML, cache-first untuk aset statis.
 // Naikkan angka CACHE setiap kali index.html berubah.
-const CACHE = 'audit-sop-v4';
+const CACHE = 'audit-sop-v5';
 const ASSETS = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

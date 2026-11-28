@@ -227,7 +227,7 @@ button.cb:hover .cbi.st-x{border-color:var(--b500)}
 /* ===== dashboard ===== */
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
 .filters .f{min-width:140px;flex:1}
-.filters .f.w{flex:1 1 100%}
+.filters .f.w{flex:3 1 440px}
 .filters .seg button{white-space:nowrap;padding:9px 8px}
 .filters label{font-size:12px;font-weight:700;color:var(--mut);display:block;margin-bottom:4px}
 .hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -242,6 +242,17 @@ button.brow:hover{background:var(--b50)}
 .brow .l small{display:block;font-weight:500;color:var(--mut);font-size:12px}
 .brow .tr{background:var(--b100);border-radius:6px;height:16px;overflow:hidden}
 .brow .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--b500)}
+.brow .tr i.vd-ok{background:var(--ok)}
+.brow .tr i.vd-warn{background:#F59E0B}
+.brow .tr i.vd-bad{background:var(--crit)}
+.vi{display:inline-block;width:1.2em;font-weight:800;text-align:center;margin-right:3px}
+.vi.vd-ok{color:var(--ok)}
+.vi.vd-warn{color:#B45309}
+.vi.vd-bad{color:var(--crit)}
+.ghdr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;width:100%;background:var(--b50);border:0;border-radius:10px;padding:9px 12px;margin:14px 0 2px;font-weight:800;font-size:13.5px;text-align:left}
+.ghdr:hover{background:var(--b100)}
+.ghdr .gv{white-space:nowrap;font-size:13px}
+.ghdr .gv small{font-weight:600;color:var(--mut)}
 .brow .v{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
 .brow .v small{font-weight:500;color:var(--mut)}
 .chart{width:100%;height:auto;display:block;overflow:visible}
@@ -782,7 +793,7 @@ function nextNomor() {
 }
 function accHtml(k, title, count, body) {
   var op = !!S.ui[k];
-  return '<div class="card acc"><button class="acch' + (op ? ' is-open' : '') + '" data-act="uitog" data-k="' + k + '" aria-expanded="' + op + '"><b>' + title + '</b>' + (count ? '<span class="mini">' + count + '</span>' : '') + '<span class="chev" aria-hidden="true"></span></button>' + (op ? '<div class="accb">' + body + '</div>' : '') + '</div>';
+  return '<div class="card acc"><button class="acch' + (op ? ' is-open' : '') + '" data-act="uitog" data-k="' + k + '" aria-expanded="' + op + '"><b>' + title + '</b>' + (count ? '<span class="mini">' + count + '</span>' : '') + '<span class="chev" aria-hidden="true"></span></button>' + (op ? '<div class="accb">' + (typeof body === 'function' ? body() : body) + '</div>' : '') + '</div>';
 }
 ACT.uitog = function (el) { var k = el.getAttribute('data-k'); S.ui[k] = !S.ui[k]; render(); };
 ACT.lanjut = function () {
@@ -1318,50 +1329,40 @@ function dashModel() {
 function rangeTxt() { var r = dashRange(); return r[0] === r[1] ? fmtTglH(r[0]) : fmtTgl(r[0]) + ' – ' + fmtTgl(r[1]) + ' ' + r[1].slice(0, 4); }
 function viewDash() {
   var d = S.dash, h = '';
+  S.ui = S.ui || {};
   h += '<div class="filters" role="search" aria-label="Filter dashboard"><div class="f w"><label>Tanggal percakapan</label><div class="seg" role="group" aria-label="Rentang">';
   [['prev', 'Hari kerja lalu'], ['7', '7 hari'], ['30', '30 hari'], ['bulan', 'Bulan ini'], ['kustom', 'Kustom']].forEach(function (p) { h += '<button data-act="dpreset" data-v="' + p[0] + '" class="' + (d.preset === p[0] ? 'is-on' : '') + '">' + p[1] + '</button>'; });
   h += '</div></div>';
   if (d.preset === 'kustom') h += '<div class="f"><label for="d-dari">Dari</label><input type="date" id="d-dari" data-b="dash:dari" value="' + esc(d.dari) + '"></div><div class="f"><label for="d-sampai">Sampai</label><input type="date" id="d-sampai" data-b="dash:sampai" value="' + esc(d.sampai) + '"></div>';
-  h += '<div class="f"><label for="d-cs">CS</label><select id="d-cs" data-b="dash:cs"><option value="">Semua CS</option>' + S.cfg.cs.map(function (c) { return '<option' + (d.cs === c.nama ? ' selected' : '') + '>' + esc(c.nama) + '</option>'; }).join('') + '</select></div>' +
-    '<div class="f"><label for="d-jenis">Jenis audit</label><select id="d-jenis" data-b="dash:jenis"><option value="Rutin"' + (d.jenis === 'Rutin' ? ' selected' : '') + '>Sampel rutin</option><option value="Khusus"' + (d.jenis === 'Khusus' ? ' selected' : '') + '>Audit khusus</option><option value=""' + (d.jenis === '' ? ' selected' : '') + '>Rutin + khusus</option></select></div>' +
-    '<div class="f"><label for="d-metode">Metode sampel</label><select id="d-metode" data-b="dash:metode"><option value="">Semua</option><option' + (d.metode === 'Acak' ? ' selected' : '') + '>Acak</option><option' + (d.metode === 'Pilihan manual' ? ' selected' : '') + '>Pilihan manual</option></select></div>' +
-    '<div class="f"><label for="d-hasil">Hasil</label><select id="d-hasil" data-b="dash:hasil"><option value="">Semua</option>' + S.cfg.hasil.map(function (x) { return '<option' + (d.hasil === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div></div>';
+  h += '<div class="f"><label for="d-cs">CS</label><select id="d-cs" data-b="dash:cs"><option value="">Semua CS</option>' + S.cfg.cs.map(function (c) { return '<option' + (d.cs === c.nama ? ' selected' : '') + '>' + esc(c.nama) + '</option>'; }).join('') + '</select></div></div>';
   if (d.err) return h + '<div class="banner banner-crit">' + esc(d.err) + '</div><button class="btn btn-pri" data-act="dretry">Coba lagi</button>';
   if (!d.data) return h + '<div class="card"><div class="skel"></div><div class="skel" style="width:70%"></div></div>';
-  var M = dashModel(), A = M.agg, sk = skor(A.tot), kat = kategori(sk.pct), cov = M.cov, excl = A.tot.BW + A.tot.TR + A.tot.BD;
+  var M = dashModel(), A = M.agg, sk = skor(A.tot), kat = kategori(sk.pct), excl = A.tot.BW + A.tot.TR + A.tot.BD, vs = verdictSummary(A);
   S.dashM = M;
   h += '<div id="dash-body" class="' + (d.loading ? 'dim' : '') + '">';
   h += '<p class="mini" style="margin:0 2px 10px">Hasil sampel · ' + rangeTxt() + ' · ' + A.n + ' audit disahkan' + (d.jenis ? ' (' + (d.jenis === 'Rutin' ? 'sampel rutin' : 'audit khusus') + ')' : ' (rutin dan khusus digabung)') + '. Bukan seluruh percakapan.</p>';
   if (M.drafts.length) h += '<div class="banner banner-info"><span><b>' + M.drafts.length + ' draft</b> di rentang ini belum disahkan dan tidak dihitung.</span></div>';
   if (d.data.terpotong) h += '<div class="banner banner-warn">Data terlalu banyak, hanya sebagian yang dimuat. Persempit rentang tanggal.</div>';
-  /* ringkasan */
-  h += '<div class="card"><div class="hd"><h2>Kepatuhan SOP</h2><span class="mini">Terpenuhi ÷ (Terpenuhi + Terlewat), bobot sama per butir</span></div><div class="hero"><button class="big" style="background:none;border:0;padding:0;text-align:left" id="dash-pct" data-act="trace" data-scope="tot" data-v="any" aria-label="Lihat audit di balik nilai gabungan">' + (sk.pct === null ? '<span style="font-size:30px;letter-spacing:-.5px;color:var(--mut)">Belum ada nilai</span>' : fmtPct(sk.pct)) + '</button><div class="meta">' +
+  /* jawaban utama: seberapa jauh 18 butir SOP diterapkan */
+  h += '<div class="card"><div class="hd"><h2>Penerapan SOP</h2><span class="mini">Terpenuhi ÷ (Terpenuhi + Terlewat)</span></div><div class="hero"><button class="big" style="background:none;border:0;padding:0;text-align:left" id="dash-pct" data-act="trace" data-scope="tot" data-v="any" aria-label="Lihat audit di balik nilai gabungan">' + (sk.pct === null ? '<span style="font-size:30px;letter-spacing:-.5px;color:var(--mut)">Belum ada nilai</span>' : fmtPct(sk.pct)) + '</button><div class="meta">' +
     (kat ? '<span class="tag ' + kat.cls + '" id="dash-kat">' + kat.ic + ' ' + kat.k + '</span>' : '') +
     '<span class="mini" id="dash-den">' + (sk.pct === null ? 'Belum ada Terpenuhi atau Terlewat yang bisa dihitung' : sk.num + ' terpenuhi dari ' + sk.den + ' butir dinilai') + ' · ' + excl + ' butir dikecualikan</span><span class="tagrow" id="dash-flags">' + flagHtml(A) + '</span></div></div>' +
-    '<p class="note">Nilai gabungan dihitung dari total butir Terpenuhi dan Terlewat, bukan rata-rata persentase tiap chat. Kategori memakai batas internal uji coba (Baik ≥ ' + S.cfg.config.batas_baik + '%, Perlu ditingkatkan ≥ ' + S.cfg.config.batas_cukup + '%), bukan standar industri.</p></div>';
-  /* cakupan */
-  h += covHtml(M);
-  /* hitungan */
-  h += '<div class="kgrid" style="margin-bottom:14px">';
-  [['L', 'Terlewat'], ['BW', 'Belum waktunya'], ['TR', 'Tidak relevan'], ['BD', 'Belum bisa dinilai']].forEach(function (x) {
-    h += '<button class="stat" data-act="trace" data-scope="tot" data-v="' + x[0] + '" id="cnt-' + x[0] + '"><div class="k">' + x[1] + '</div><div class="n">' + A.tot[x[0]] + '</div><div class="s">butir pada ' + A.ids[x[0]].length + ' audit</div></button>';
-  });
-  h += '</div>';
-  /* top 3 */
-  var top = topKurang(A, 3);
-  h += '<div class="card"><div class="hd"><h2>Tiga standar paling sering terlewat</h2><span class="mini">dari kesempatan relevan</span></div>';
-  if (!top.length) h += '<p class="empty">' + (A.n ? 'Tidak ada butir Terlewat pada sampel ini.' : 'Belum ada audit sah pada filter ini.') + '</p>';
-  top.forEach(function (x, i) {
-    h += '<button class="brow" data-act="trace" data-scope="item" data-id="' + x.id + '" data-v="L" data-tip="' + esc(x.id + ' ' + judulPendek(x.meta.teks) + '|Terlewat ' + x.c.L + ' dari ' + x.den + ' kesempatan relevan') + '"><span class="l">' + (i + 1) + '. ' + x.id + ' · ' + esc(judulPendek(x.meta.teks)) + '<small>' + esc(x.meta.kelNama) + '</small></span><span class="tr"><i style="width:' + (x.rate * 100) + '%"></i></span><span class="v">terlewat ' + x.c.L + ' dari ' + x.den + '</span></button>';
-  });
-  h += '</div>';
-  /* per CS + kelompok */
-  h += '<div class="two">' + csCardHtml(M) + kelCardHtml(M) + '</div>';
+    (A.n ? '<div class="tagrow vsum" id="dash-sum" style="margin-top:12px"><span class="tag tag-ok">✓ ' + vs.ok + ' butir baik</span><span class="tag tag-warn">! ' + vs.warn + ' perlu ditingkatkan</span><span class="tag tag-crit">✕ ' + vs.bad + ' belum baik</span>' + (vs.none ? '<span class="tag tag-gray">' + vs.none + ' belum ada nilai</span>' : '') + '<span class="mini">dari ' + itemIds().length + ' butir</span></div>' : '') + '</div>';
   h += butirCardHtml(M);
-  h += trendHtml(M);
-  h += hasilHtml(M);
-  h += '<div class="card"><h3>Batas membaca angka</h3><ul class="note" style="margin:0;padding-left:18px"><li>Ini hasil sampel, bukan seluruh percakapan. Target 20% adalah target cakupan internal, bukan jaminan mewakili seluruh pelayanan.</li><li>Skor SOP tinggi tidak otomatis berarti pembelian tinggi. Jangan menilai pengaruh SOP pada penjualan hanya dari satu hari.</li><li>Pelanggan yang sama sekali belum dilayani tidak terwakili. Pemeriksaan chat terlewat dilakukan terpisah dan tidak bisa otomatis tanpa integrasi WA.</li></ul></div>';
+  if (Object.keys(A.cs).length > 1) h += csCardHtml(M);
+  /* lainnya: tertutup sampai dibuka */
+  h += accHtml('dtren', 'Tren kepatuhan', '', function () { return trendInner(M); });
+  h += accHtml('dcov', 'Populasi dan cakupan audit', '', function () { return covHtml(M); });
+  h += accHtml('dhasil', 'Hasil pembelian pada sampel', '', function () { return hasilHtml(M); });
+  h += accHtml('dfilter', 'Filter lanjutan (jenis audit, metode sampel, hasil)', '', function () { return filterLanjutHtml(); });
+  h += accHtml('dbatas', 'Batas membaca angka', '', function () { return '<ul class="note" style="margin:0;padding-left:18px"><li>Ini hasil sampel, bukan seluruh percakapan. Target 20% adalah target cakupan internal, bukan jaminan mewakili seluruh pelayanan.</li><li>Skor SOP tinggi tidak otomatis berarti pembelian tinggi. Jangan menilai pengaruh SOP pada penjualan hanya dari satu hari.</li><li>Pelanggan yang sama sekali belum dilayani tidak terwakili oleh audit percakapan.</li><li>Kategori Baik ≥ ' + S.cfg.config.batas_baik + '% dan Perlu ditingkatkan ≥ ' + S.cfg.config.batas_cukup + '% adalah batas internal uji coba, bukan standar industri.</li></ul>'; });
   return h + '</div>';
+}
+function filterLanjutHtml() {
+  var d = S.dash;
+  return '<div class="filters" style="margin:0"><div class="f"><label for="d-jenis">Jenis audit</label><select id="d-jenis" data-b="dash:jenis"><option value="Rutin"' + (d.jenis === 'Rutin' ? ' selected' : '') + '>Sampel rutin</option><option value="Khusus"' + (d.jenis === 'Khusus' ? ' selected' : '') + '>Audit khusus</option><option value=""' + (d.jenis === '' ? ' selected' : '') + '>Rutin + khusus</option></select></div>' +
+    '<div class="f"><label for="d-metode">Metode sampel</label><select id="d-metode" data-b="dash:metode"><option value="">Semua</option><option' + (d.metode === 'Acak' ? ' selected' : '') + '>Acak</option><option' + (d.metode === 'Pilihan manual' ? ' selected' : '') + '>Pilihan manual</option></select></div>' +
+    '<div class="f"><label for="d-hasil">Hasil</label><select id="d-hasil" data-b="dash:hasil"><option value="">Semua</option>' + S.cfg.hasil.map(function (x) { return '<option' + (d.hasil === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div></div><p class="note">Bawaan: sampel rutin, semua metode, semua hasil.</p>';
 }
 ACT.dretry = function () { dashLoad(true); };
 function flagHtml(A) {
@@ -1372,9 +1373,9 @@ function flagHtml(A) {
   return f;
 }
 function covHtml(M) {
-  var d = S.dash, cov = M.cov, h = '<div class="card"><div class="hd"><h2>Populasi dan cakupan audit</h2><span class="mini">mengikuti filter tanggal dan CS saja</span></div>';
-  if (d.jenis === 'Khusus') return h + '<p class="empty">Audit khusus tidak menambah cakupan sampel rutin. Pilih "Sampel rutin" untuk melihat cakupan.</p></div>';
-  if (!cov.adaPop || cov.pop === 0) return h + '<p class="empty" id="cov-none">Tidak ada populasi di rentang ini' + (cov.adaPop ? '' : ' (jumlah pelanggan belum diisi)') + '.</p></div>';
+  var d = S.dash, cov = M.cov, h = '<p class="mini" style="margin:0 0 8px">Mengikuti filter tanggal dan CS saja.</p>';
+  if (d.jenis === 'Khusus') return h + '<p class="empty">Audit khusus tidak menambah cakupan sampel rutin. Pilih "Sampel rutin" untuk melihat cakupan.</p>';
+  if (!cov.adaPop || cov.pop === 0) return h + '<p class="empty" id="cov-none">Tidak ada populasi di rentang ini' + (cov.adaPop ? '' : ' (jumlah pelanggan belum diisi)') + '.</p>';
   var pct = cov.sah / cov.pop * 100;
   h += '<div class="sumrow"><button class="stat" data-act="trace" data-scope="pop" id="cov-pop" data-tip="Populasi|Pelanggan unik dilayani di hari yang diisi"><div class="k">Populasi</div><div class="n">' + num(cov.pop) + '</div><div class="s">pelanggan unik</div></button>' +
     '<div class="stat"><div class="k">Target sampel</div><div class="n" id="cov-target">' + num(cov.target) + '</div><div class="s">' + S.cfg.config.persen + '% dibulatkan ke atas</div></div>' +
@@ -1388,7 +1389,7 @@ function covHtml(M) {
     h += '</tbody></table></div>';
   }
   var man = M.rutin.filter(function (a) { return a.metode !== 'Acak'; }).length;
-  h += '<p class="note">Draft, audit khusus, dan audit ulang tidak menaikkan cakupan. ' + (man ? man + ' dari ' + M.rutin.length + ' audit memakai Pilihan manual, jadi bukan sampel acak murni.' : 'Semua audit memakai nomor acak.') + '</p></div>';
+  h += '<p class="note">Draft, audit khusus, dan audit ulang tidak menaikkan cakupan. ' + (man ? man + ' dari ' + M.rutin.length + ' audit memakai Pilihan manual, jadi bukan sampel acak murni.' : 'Semua audit memakai nomor acak.') + '</p>';
   return h;
 }
 function csCardHtml(M) {
@@ -1402,34 +1403,38 @@ function csCardHtml(M) {
   });
   return h + '</tbody></table></div><p class="note">Nilai per CS memakai cara yang sama dengan nilai gabungan.</p></div>';
 }
+function vdCls(p) { var k = kategori(p); return !k ? '' : (k.cls === 'tag-ok' ? 'vd-ok' : (k.cls === 'tag-warn' ? 'vd-warn' : 'vd-bad')); }
+function vdIc(p) { var k = kategori(p); return k ? k.ic : ''; }
 function barRow(label, sub, c, scope, id, tip) {
   var s = skor(c), min = +S.cfg.config.min_kesempatan, small = s.den > 0 && s.den < min;
-  return '<button class="brow" data-act="trace" data-scope="' + scope + '" data-id="' + esc(id) + '" data-v="any" data-tip="' + esc(tip + '|' + (s.pct === null ? 'Belum ada nilai' : fmtPct(s.pct) + ' (' + s.num + '/' + s.den + ')') + '|Dikecualikan ' + (c.BW + c.TR + c.BD)) + '"><span class="l">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="tr">' + (s.pct === null ? '' : '<i style="width:' + s.pct + '%"></i>') + '</span><span class="v">' + (s.pct === null ? '<small>Belum ada nilai</small>' : fmtPct(s.pct) + ' <small>' + s.num + '/' + s.den + '</small>') + (small ? '<br><small>kesempatan sedikit</small>' : '') + '</span></button>';
-}
-function kelCardHtml(M) {
-  var A = M.agg, kn = kelNama(), h = '<div class="card"><div class="hd"><h2>Per kelompok SOP</h2><span class="mini">terpenuhi ÷ (terpenuhi + terlewat)</span></div>';
-  if (!A.n) return h + '<p class="empty">Belum ada data.</p></div>';
-  checklistOf().kelompok.forEach(function (g) { h += barRow(g.id + ' · ' + esc(g.nama), '', A.kel[g.id] || C0(), 'kel', g.id, g.id + ' ' + g.nama); });
-  return h + '</div>';
+  return '<button class="brow" data-act="trace" data-scope="' + scope + '" data-id="' + esc(id) + '" data-v="any" data-tip="' + esc(tip + '|' + (s.pct === null ? 'Belum ada nilai' : fmtPct(s.pct) + ' (' + s.num + '/' + s.den + ')') + '|Dikecualikan ' + (c.BW + c.TR + c.BD)) + '"><span class="l">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="tr">' + (s.pct === null ? '' : '<i class="' + vdCls(s.pct) + '" style="width:' + s.pct + '%"></i>') + '</span><span class="v">' + (s.pct === null ? '<small>Belum ada nilai</small>' : '<span class="vi ' + vdCls(s.pct) + '" aria-hidden="true">' + vdIc(s.pct) + '</span>' + fmtPct(s.pct) + ' <small>' + s.num + '/' + s.den + '</small>') + (small ? '<br><small>kesempatan sedikit</small>' : '') + '</span></button>';
 }
 function butirCardHtml(M) {
-  var A = M.agg, h = '<div class="card"><div class="hd"><h2>Per butir SOP</h2><span class="mini">klik untuk melihat audit dan bukti</span></div>';
+  var A = M.agg, h = '<div class="card"><div class="hd"><h2>Per butir SOP</h2><span class="mini">ketuk untuk melihat audit dan bukti</span></div>';
   if (!A.n) return h + '<p class="empty">Belum ada data.</p></div>';
+  h += '<p class="note" style="margin:0 0 4px">✓ baik (≥ ' + S.cfg.config.batas_baik + '%) · ! perlu ditingkatkan (≥ ' + S.cfg.config.batas_cukup + '%) · ✕ belum baik. Batas ini internal, bukan standar industri.</p>';
   checklistOf().kelompok.forEach(function (g) {
-    h += '<h3 style="margin:12px 0 2px;font-size:13px;color:var(--mut)">' + g.id + ' · ' + esc(g.nama) + '</h3>';
+    var c = A.kel[g.id] || C0(), s = skor(c);
+    h += '<button class="ghdr" data-act="trace" data-scope="kel" data-id="' + g.id + '" data-v="any" id="kel-' + g.id + '"><span>' + g.id + ' · ' + esc(g.nama) + '</span><span class="gv">' + (s.pct === null ? 'Belum ada nilai' : '<span class="vi ' + vdCls(s.pct) + '" aria-hidden="true">' + vdIc(s.pct) + '</span>' + fmtPct(s.pct) + ' <small>' + s.num + '/' + s.den + '</small>') + '</span></button>';
     g.butir.forEach(function (b) { h += barRow('<b>' + b.id + '</b> ' + esc(judulPendek(b.teks)), '', A.item[b.id] || C0(), 'item', b.id, b.id + ' ' + judulPendek(b.teks)); });
   });
   return h + '<p class="note">Butir dengan kesempatan kurang dari ' + S.cfg.config.min_kesempatan + ' diberi tanda "kesempatan sedikit". Butir tanpa Terpenuhi atau Terlewat tidak diberi nilai.</p></div>';
 }
+function verdictSummary(A) {
+  var n = { ok: 0, warn: 0, bad: 0, none: 0 };
+  itemIds().forEach(function (id) { var s = skor(A.item[id] || C0()); if (s.pct === null) n.none++; else { var c = vdCls(s.pct); n[c === 'vd-ok' ? 'ok' : (c === 'vd-warn' ? 'warn' : 'bad')]++; } });
+  return n;
+}
+function itemIds() { var o = []; checklistOf().kelompok.forEach(function (g) { g.butir.forEach(function (b) { o.push(b.id); }); }); return o; }
 function trendData(M) {
   var g = S.dash.grain, by = {};
   M.scored.forEach(function (a) { var k = g === 'minggu' ? weekStart(a.tanggal) : a.tanggal; (by[k] || (by[k] = [])).push(a); });
   return Object.keys(by).sort().map(function (k) { var ag = aggregate(by[k]), s = skor(ag.tot); return { key: k, n: by[k].length, c: ag.tot, pct: s.pct, num: s.num, den: s.den }; });
 }
-function trendHtml(M) {
+function trendInner(M) {
   var g = S.dash.grain, pts = trendData(M), min = +S.cfg.config.min_audit_cs;
-  var h = '<div class="card"><div class="hd"><h2>Tren kepatuhan</h2><div class="seg" style="min-width:170px" role="group" aria-label="Periode"><button data-act="dgrain" data-v="hari" class="' + (g === 'hari' ? 'is-on' : '') + '">Harian</button><button data-act="dgrain" data-v="minggu" class="' + (g === 'minggu' ? 'is-on' : '') + '">Mingguan</button></div></div>';
-  if (!pts.length) return h + '<p class="empty">Belum ada data.</p></div>';
+  var h = '<div class="hd"><div class="seg" style="min-width:170px" role="group" aria-label="Periode"><button data-act="dgrain" data-v="hari" class="' + (g === 'hari' ? 'is-on' : '') + '">Harian</button><button data-act="dgrain" data-v="minggu" class="' + (g === 'minggu' ? 'is-on' : '') + '">Mingguan</button></div></div>';
+  if (!pts.length) return h + '<p class="empty">Belum ada data.</p>';
   var W = 640, H = 230, L = 40, R = 14, T = 14, B = 52, iw = W - L - R, ih = H - T - B, n = pts.length;
   var X = function (i) { return n === 1 ? L + iw / 2 : L + iw * i / (n - 1); }, Y = function (p) { return T + ih * (1 - p / 100); };
   var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tren kepatuhan per ' + (g === 'minggu' ? 'minggu' : 'hari') + '">';
@@ -1446,15 +1451,15 @@ function trendHtml(M) {
     svg += '<rect class="trend-hit" x="' + (x - bw / 2).toFixed(1) + '" y="' + T + '" width="' + bw.toFixed(1) + '" height="' + ih + '" fill="transparent" tabindex="0" data-tip="' + esc(tip) + '" data-key="' + p.key + '" aria-label="' + esc(tip.replace(/\|/g, ', ')) + '"/>';
   });
   svg += '</svg>';
-  return h + svg + '<div class="legend"><span>● sampel cukup</span><span>○ sampel kecil (kurang dari ' + min + ' audit)</span><span>n = jumlah audit sah per periode; hanya periode yang ada audit</span></div></div>';
+  return h + svg + '<div class="legend"><span>● sampel cukup</span><span>○ sampel kecil (kurang dari ' + min + ' audit)</span><span>n = jumlah audit sah per periode; hanya periode yang ada audit</span></div>';
 }
 function hasilHtml(M) {
-  var A = M.scored, tot = A.length, cnt = {}, h = '<div class="card"><div class="hd"><h2>Hasil pembelian pada sampel</h2><span class="tag tag-gray">Terpisah dari skor SOP</span></div>';
+  var A = M.scored, tot = A.length, cnt = {}, h = '<p style="margin:0 0 8px"><span class="tag tag-gray">Terpisah dari skor SOP</span></p>';
   S.cfg.hasil.forEach(function (x) { cnt[x] = 0; }); A.forEach(function (a) { if (a.hasil in cnt) cnt[a.hasil]++; });
-  if (!tot) return h + '<p class="empty">Belum ada data.</p></div>';
+  if (!tot) return h + '<p class="empty">Belum ada data.</p>';
   var mx = Math.max.apply(null, S.cfg.hasil.map(function (x) { return cnt[x]; }).concat([1]));
   S.cfg.hasil.forEach(function (x) { h += '<button class="brow" data-act="trace" data-scope="hasil" data-id="' + esc(x) + '" data-v="any" id="hs-' + x.replace(/\s/g, '_') + '" data-tip="' + esc(x + '|' + cnt[x] + ' dari ' + tot + ' audit') + '"><span class="l">' + esc(x) + '</span><span class="tr"><i style="width:' + (cnt[x] / tot * 100) + '%"></i></span><span class="v">' + cnt[x] + ' <small>' + pctTxt(Math.round(cnt[x] / tot * 1000) / 10) + '%</small></span></button>'; });
-  return h + '<p class="note">Beli pada sampel (' + (cnt.Beli || 0) + ' dari ' + tot + ' audit) bukan total nota harian dan bukan konversi seluruh leads. Hasil Beli hanya dari konfirmasi pesanan atau nota.</p></div>';
+  return h + '<p class="note">Beli pada sampel (' + (cnt.Beli || 0) + ' dari ' + tot + ' audit) bukan total nota harian dan bukan konversi seluruh leads. Hasil Beli hanya dari konfirmasi pesanan atau nota.</p>';
 }
 
 /* ---- telusur: setiap angka bisa dibuka sampai ke audit ---- */
